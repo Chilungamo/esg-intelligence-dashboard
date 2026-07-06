@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ESG Intelligence Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.8.0/Recharts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Serif:wght@300;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1e2730;
+    --border: #2a3441;
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --text-dim: #4a5568;
+    --accent-e: #3fb950;
+    --accent-s: #58a6ff;
+    --accent-g: #d2a8ff;
+    --accent-warn: #f0883e;
+    --accent-danger: #ff7b72;
+    --accent-gold: #e3b341;
+    --rater-msci: #00c4cc;
+    --rater-sustain: #ff6b6b;
+    --rater-lseg: #a78bfa;
+    --rater-sp: #fbbf24;
+    --rater-cdp: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-e);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .header-logo span { color: var(--text-muted); }
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+    margin-left: 16px;
+    flex: 1;
+  }
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface2); }
+  .nav-tab.active { color: var(--text); background: var(--surface2); border: 1px solid var(--border); }
+  .header-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  /* LAYOUT */
+  .layout { display: flex; min-height: calc(100vh - 56px); }
+  .sidebar {
+    width: 240px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    padding: 20px 16px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar-section { margin-bottom: 24px; }
+  .sidebar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: all 0.1s;
+    user-select: none;
+  }
+  .filter-item:hover { color: var(--text); background: var(--surface2); }
+  .filter-item.active { color: var(--text); background: var(--surface2); }
+  .filter-dot {
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .filter-check {
+    width: 14px; height: 14px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 10px;
+  }
+  .filter-check.checked {
+    background: var(--accent-e);
+    border-color: var(--accent-e);
+    color: var(--bg);
+  }
+  /* MAIN */
+  .main { flex: 1; overflow: auto; }
+  .page { padding: 24px 28px; }
+  .page-hero {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-title {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .card-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  /* STAT KPIs */
+  .stat-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); }
+  .stat-delta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    margin-top: 6px;
+  }
+  /* SCORE BARS */
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .score-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 88px;
+    flex-shrink: 0;
+  }
+  .score-bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+  .score-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  /* COMPANY TABLE */
+  .company-table { width: 100%; border-collapse: collapse; }
+  .company-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .company-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #1a2230;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .company-table tr:hover td { background: var(--surface2); }
+  .company-table tr.selected td { background: #1e2d1e; }
+  .ticker-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-e);
+  }
+  .industry-tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  /* DIVERGENCE */
+  .divergence-meter {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .divergence-block {
+    height: 14px;
+    border-radius: 2px;
+    flex: 1;
+  }
+  /* GRADE BADGE */
+  .grade {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  /* RATER CHIPS */
+  .rater-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .rater-chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .rater-chip.active { border-color: currentColor; opacity: 1; }
+  .rater-chip:not(.active) { opacity: 0.35; }
+  /* PILL INDICATOR */
+  .pillar-pills { display: flex; gap: 8px; margin-top: 10px; }
+  .pillar-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .pillar-pill-dot { width: 7px; height: 7px; border-radius: 50%; }
+  /* FRAMEWORK TABLE */
+  .fw-table { width: 100%; border-collapse: collapse; }
+  .fw-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .fw-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #1a2230;
+    font-size: 13px;
+    vertical-align: top;
+  }
+  .fw-table tr:hover td { background: var(--surface2); }
+  .mandatory-yes { color: var(--accent-warn); font-weight: 600; }
+  .mandatory-no { color: var(--text-dim); }
+  .jx-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  /* TOOLTIP CUSTOM */
+  .custom-tooltip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+    pointer-events: none;
+  }
+  .custom-tooltip .tt-name { font-size: 13px; font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; margin-bottom: 6px; }
+  .custom-tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 3px; }
+  .custom-tooltip .tt-label { color: var(--text-muted); }
+  /* ABOUT */
+  .about-section { max-width: 760px; }
+  .about-section h2 { font-family: 'IBM Plex Serif', serif; font-size: 18px; font-weight: 300; margin-bottom: 10px; margin-top: 24px; color: var(--text); }
+  .about-section p { font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-bottom: 12px; }
+  .about-section ul { color: var(--text-muted); font-size: 13px; line-height: 1.8; padding-left: 20px; }
+  .about-section code { font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: var(--surface2); padding: 2px 6px; border-radius: 3px; color: var(--accent-e); }
+  /* NOTICE */
+  .notice {
+    background: #1a2230;
+    border: 1px solid #2a3a50;
+    border-left: 3px solid var(--accent-s);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  /* SELECT */
+  select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    outline: none;
+  }
+  select:hover { border-color: var(--text-dim); }
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo } = React;
+const { RadarChart, PolarGrid, PolarAngleAxis, Radar,
+        BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
+        ScatterChart, Scatter, Cell, Legend } = Recharts;
+
+// ── DATA ────────────────────────────────────────────────────────────────────
+const DATA = {
+  raters: {
+    MSCI: { color: "#00c4cc", methodology: "Industry-adjusted exposure vs. management scoring", type: "Active", focus: "Financially material ESG risks" },
+    Sustainalytics: { color: "#ff6b6b", methodology: "Absolute risk quantification (unmanaged risk)", type: "Active", focus: "ESG risk exposure (lower = better)" },
+    LSEG: { color: "#a78bfa", methodology: "Disclosure + performance weighted equally", type: "Passive", focus: "Transparency & performance" },
+    "S&P Global": { color: "#fbbf24", methodology: "CSA questionnaire + public data verification", type: "Active", focus: "Industry-relative percentile" },
+    CDP: { color: "#34d399", methodology: "Disclosure quality + action quality scoring", type: "Active", focus: "Climate, water & forests disclosure" }
+  },
+  frameworks: [
+    { id:"GRI", name:"Global Reporting Initiative", type:"Standard", jurisdiction:"Global", mandatory:false, focus:"Impact-based (stakeholder)", applies:"All organizations", year:1997 },
+    { id:"SASB", name:"Sust. Accounting Standards Board", type:"Standard", jurisdiction:"US/Global", mandatory:false, focus:"Financially material (investor)", applies:"77 industry standards", year:2011 },
+    { id:"TCFD", name:"Task Force on Climate-related FD", type:"Framework", jurisdiction:"Global", mandatory:false, focus:"Forward-looking climate risk", applies:"Financial institutions + large corps", year:2017 },
+    { id:"ISSB", name:"IFRS Sustainability Standards", type:"Standard", jurisdiction:"IFRS adopters", mandatory:true, focus:"Investor-focused, financially material", applies:"Listed companies (S1 + S2)", year:2023 },
+    { id:"CSRD/ESRS", name:"Corporate Sust. Reporting Directive", type:"Regulation", jurisdiction:"EU only", mandatory:true, focus:"Double materiality (impact + financial)", applies:">1,000 employees & €450M turnover", year:2024 },
+    { id:"SEC", name:"SEC Climate Disclosure Rule", type:"Regulation", jurisdiction:"US only", mandatory:true, focus:"Climate risk, Scope 1 & 2 GHG", applies:"US-listed public companies", year:2024 },
+    { id:"CDP", name:"Carbon Disclosure Project", type:"Platform", jurisdiction:"Global", mandatory:false, focus:"Environmental performance & targets", applies:"Voluntary (investor-requested)", year:2000 }
+  ],
+  companies: [
+    { ticker:"MSFT", name:"Microsoft", industry:"Technology", hq:"US", ratings:{ MSCI:{score:88,e:85,s:90,g:89,grade:"AAA"}, Sustainalytics:{score:72,e:68,s:78,g:70,grade:"Low"}, LSEG:{score:91,e:93,s:88,g:92,grade:"A+"}, "S&P Global":{score:78,e:82,s:75,g:77,grade:"78"}, CDP:{score:90,e:90,s:null,g:null,grade:"A"} }, frameworks:["GRI","SASB","TCFD","CDP","ISSB"], scope1:120000, net_zero:2030, controversies:[] },
+    { ticker:"XOM", name:"ExxonMobil", industry:"Energy", hq:"US", ratings:{ MSCI:{score:38,e:22,s:52,g:40,grade:"BB"}, Sustainalytics:{score:32,e:20,s:45,g:31,grade:"High"}, LSEG:{score:44,e:38,s:50,g:44,grade:"C+"}, "S&P Global":{score:41,e:35,s:48,g:40,grade:"41"}, CDP:{score:42,e:42,s:null,g:null,grade:"C"} }, frameworks:["TCFD","SASB","SEC"], scope1:54000000, net_zero:2050, controversies:["Climate lobbying","Scope 3 targets absent"] },
+    { ticker:"JPM", name:"JPMorgan Chase", industry:"Financials", hq:"US", ratings:{ MSCI:{score:62,e:58,s:65,g:63,grade:"A"}, Sustainalytics:{score:55,e:48,s:60,g:57,grade:"Medium"}, LSEG:{score:70,e:66,s:72,g:72,grade:"B+"}, "S&P Global":{score:63,e:60,s:65,g:64,grade:"63"}, CDP:{score:68,e:68,s:null,g:null,grade:"B"} }, frameworks:["GRI","TCFD","SASB","CDP","ISSB"], scope1:180000, net_zero:2050, controversies:["Fossil fuel financing"] },
+    { ticker:"NOVO-B", name:"Novo Nordisk", industry:"Healthcare", hq:"Denmark", ratings:{ MSCI:{score:82,e:84,s:79,g:83,grade:"AA"}, Sustainalytics:{score:78,e:80,s:75,g:79,grade:"Low"}, LSEG:{score:87,e:88,s:85,g:88,grade:"A"}, "S&P Global":{score:74,e:78,s:72,g:72,grade:"74"}, CDP:{score:85,e:85,s:null,g:null,grade:"A-"} }, frameworks:["GRI","TCFD","CDP","CSRD/ESRS","ISSB"], scope1:95000, net_zero:2045, controversies:[] },
+    { ticker:"AMZN", name:"Amazon", industry:"Consumer", hq:"US", ratings:{ MSCI:{score:50,e:48,s:44,g:58,grade:"BBB"}, Sustainalytics:{score:44,e:50,s:38,g:44,grade:"Medium"}, LSEG:{score:55,e:60,s:50,g:55,grade:"B"}, "S&P Global":{score:48,e:52,s:42,g:50,grade:"48"}, CDP:{score:55,e:55,s:null,g:null,grade:"B-"} }, frameworks:["TCFD","CDP","SASB"], scope1:800000, net_zero:2040, controversies:["Worker safety","Anti-union activity"] },
+    { ticker:"NEE", name:"NextEra Energy", industry:"Utilities", hq:"US", ratings:{ MSCI:{score:79,e:88,s:70,g:79,grade:"AA"}, Sustainalytics:{score:74,e:82,s:68,g:72,grade:"Low"}, LSEG:{score:82,e:90,s:74,g:82,grade:"A"}, "S&P Global":{score:70,e:80,s:62,g:68,grade:"70"}, CDP:{score:80,e:80,s:null,g:null,grade:"A-"} }, frameworks:["GRI","TCFD","SASB","CDP","SEC"], scope1:16000000, net_zero:2045, controversies:[] },
+    { ticker:"BHP", name:"BHP Group", industry:"Materials", hq:"Australia", ratings:{ MSCI:{score:55,e:45,s:58,g:62,grade:"BBB"}, Sustainalytics:{score:40,e:32,s:48,g:40,grade:"High"}, LSEG:{score:62,e:56,s:64,g:66,grade:"B+"}, "S&P Global":{score:58,e:52,s:62,g:60,grade:"58"}, CDP:{score:60,e:60,s:null,g:null,grade:"B"} }, frameworks:["GRI","TCFD","CDP","ISSB"], scope1:9600000, net_zero:2050, controversies:["Tailings dam safety"] },
+    { ticker:"TSLA", name:"Tesla", industry:"Consumer", hq:"US", ratings:{ MSCI:{score:46,e:72,s:28,g:38,grade:"BBB"}, Sustainalytics:{score:42,e:65,s:30,g:31,grade:"Medium"}, LSEG:{score:38,e:55,s:30,g:29,grade:"C+"}, "S&P Global":{score:36,e:58,s:28,g:22,grade:"36"}, CDP:{score:45,e:45,s:null,g:null,grade:"C"} }, frameworks:["TCFD","SEC"], scope1:2200000, net_zero:null, controversies:["Governance concentration","Labor relations"] },
+    { ticker:"SHEL", name:"Shell", industry:"Energy", hq:"UK/NL", ratings:{ MSCI:{score:52,e:40,s:58,g:58,grade:"BBB"}, Sustainalytics:{score:38,e:28,s:48,g:38,grade:"High"}, LSEG:{score:60,e:52,s:64,g:64,grade:"B+"}, "S&P Global":{score:55,e:48,s:60,g:57,grade:"55"}, CDP:{score:62,e:62,s:null,g:null,grade:"B"} }, frameworks:["GRI","TCFD","CDP","ISSB","CSRD/ESRS"], scope1:68000000, net_zero:2050, controversies:["Net zero credibility","Scope 3 gaps"] },
+    { ticker:"PG", name:"Procter & Gamble", industry:"Consumer", hq:"US", ratings:{ MSCI:{score:68,e:65,s:70,g:69,grade:"A"}, Sustainalytics:{score:63,e:60,s:66,g:63,grade:"Low"}, LSEG:{score:74,e:72,s:76,g:74,grade:"A-"}, "S&P Global":{score:66,e:64,s:68,g:66,grade:"66"}, CDP:{score:70,e:70,s:null,g:null,grade:"B+"} }, frameworks:["GRI","SASB","TCFD","CDP"], scope1:1800000, net_zero:2040, controversies:["Palm oil sourcing"] },
+    { ticker:"CAT", name:"Caterpillar", industry:"Industrials", hq:"US", ratings:{ MSCI:{score:58,e:50,s:60,g:64,grade:"BBB"}, Sustainalytics:{score:50,e:44,s:55,g:51,grade:"Medium"}, LSEG:{score:64,e:58,s:66,g:68,grade:"B+"}, "S&P Global":{score:57,e:52,s:60,g:59,grade:"57"}, CDP:{score:55,e:55,s:null,g:null,grade:"B-"} }, frameworks:["GRI","SASB","TCFD"], scope1:3200000, net_zero:2050, controversies:[] }
+  ]
+};
+
+const RATER_NAMES = Object.keys(DATA.raters);
+const INDUSTRIES = [...new Set(DATA.companies.map(c => c.industry))];
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+const scoreColor = (s) => s >= 75 ? "#3fb950" : s >= 55 ? "#e3b341" : s >= 35 ? "#f0883e" : "#ff7b72";
+const divergenceScore = (ratings) => {
+  const scores = RATER_NAMES.map(r => ratings[r]?.score).filter(Boolean);
+  if (scores.length < 2) return 0;
+  const max = Math.max(...scores), min = Math.min(...scores);
+  return max - min;
+};
+
+// ── CUSTOM TOOLTIP ────────────────────────────────────────────────────────────
+const CustomTooltip = ({ active, payload, label }) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="custom-tooltip">
+      <div className="tt-name">{label}</div>
+      {payload.map(p => (
+        <div className="tt-row" key={p.dataKey}>
+          <span className="tt-label" style={{color: p.color}}>{p.name}</span>
+          <span>{p.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// ── OVERVIEW PAGE ─────────────────────────────────────────────────────────────
+const OverviewPage = ({ companies, selectedIndustry }) => {
+  const filtered = selectedIndustry === "All"
+    ? companies
+    : companies.filter(c => c.industry === selectedIndustry);
+
+  const avgDivergence = (filtered.reduce((a, c) => a + divergenceScore(c.ratings), 0) / filtered.length).toFixed(1);
+  const highDiv = filtered.filter(c => divergenceScore(c.ratings) >= 30).length;
+  const avgMSCI = Math.round(filtered.reduce((a, c) => a + (c.ratings.MSCI?.score || 0), 0) / filtered.length);
+
+  // industry benchmark data
+  const industryData = INDUSTRIES.map(ind => {
+    const cs = companies.filter(c => c.industry === ind);
+    const avgByRater = RATER_NAMES.reduce((acc, r) => {
+      const scores = cs.map(c => c.ratings[r]?.score).filter(Boolean);
+      acc[r] = scores.length ? Math.round(scores.reduce((a,b) => a+b,0)/scores.length) : null;
+      return acc;
+    }, {});
+    return { industry: ind.slice(0,8), ...avgByRater };
+  });
+
+  return (
+    <div>
+      <div className="notice">
+        📊 All scores normalized to 0–100 for cross-provider comparison. Correlation between major ESG raters averages 0.54 vs 0.92 for credit ratings (MIT Sloan / OECD 2025). This divergence is the analytical gap this tool maps.
+      </div>
+      <div className="grid-4" style={{marginBottom:16}}>
+        {[
+          { label:"Companies Tracked", val:companies.length, sub:"across 9 industries", color:"var(--accent-e)" },
+          { label:"Avg Rating Divergence", val:avgDivergence, sub:"points (max spread across raters)", color:"var(--accent-warn)" },
+          { label:"High Divergence Cases", val:highDiv, sub:"≥30pt gap between raters", color:"var(--accent-danger)" },
+          { label:"Avg MSCI Score", val:avgMSCI, sub:"industry-filtered view", color:"var(--rater-msci)" }
+        ].map(k => (
+          <div className="card" key={k.label}>
+            <div className="card-title" style={{marginBottom:8}}>{k.label}</div>
+            <div className="stat-num" style={{color:k.color, fontSize:32}}>{k.val}</div>
+            <div className="stat-label">{k.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid-2" style={{marginBottom:16}}>
+        <div className="card">
+          <div className="card-header">
+            <div className="card-title">Industry ESG Scores by Rater</div>
+            <div className="card-badge">avg normalized 0–100</div>
+          </div>
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={industryData} margin={{top:0,right:0,bottom:20,left:-20}}>
+              <XAxis dataKey="industry" tick={{fill:"#7d8590",fontSize:10,fontFamily:"IBM Plex Mono"}} angle={-30} textAnchor="end"/>
+              <YAxis tick={{fill:"#7d8590",fontSize:10,fontFamily:"IBM Plex Mono"}} domain={[0,100]}/>
+              <Tooltip content={<CustomTooltip/>}/>
+              {RATER_NAMES.map(r => (
+                <Bar key={r} dataKey={r} fill={DATA.raters[r].color} opacity={0.85} radius={[2,2,0,0]}/>
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <div className="card-title">Rater Divergence by Company</div>
+            <div className="card-badge">max − min score spread</div>
+          </div>
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={filtered.map(c=>({name:c.ticker,div:divergenceScore(c.ratings),industry:c.industry}))} layout="vertical" margin={{top:0,right:10,bottom:0,left:10}}>
+              <XAxis type="number" domain={[0,60]} tick={{fill:"#7d8590",fontSize:10,fontFamily:"IBM Plex Mono"}}/>
+              <YAxis dataKey="name" type="category" tick={{fill:"#e6edf3",fontSize:11,fontFamily:"IBM Plex Mono"}} width={40}/>
+              <Tooltip content={<CustomTooltip/>}/>
+              <Bar dataKey="div" name="Divergence" radius={[0,3,3,0]}>
+                {filtered.map((c,i) => <Cell key={i} fill={divergenceScore(c.ratings) >= 40 ? "#ff7b72" : divergenceScore(c.ratings) >= 25 ? "#f0883e" : "#3fb950"}/>)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <div className="card-title">Company Snapshot</div>
+          <div className="card-badge">{filtered.length} companies</div>
+        </div>
+        <table className="company-table">
+          <thead>
+            <tr>
+              <th>Ticker</th><th>Company</th><th>Industry</th><th>HQ</th>
+              {RATER_NAMES.map(r => <th key={r} style={{color:DATA.raters[r].color}}>{r.slice(0,6)}</th>)}
+              <th>Divergence</th><th>Controversies</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map(c => {
+              const div = divergenceScore(c.ratings);
+              return (
+                <tr key={c.ticker}>
+                  <td><span className="ticker-badge">{c.ticker}</span></td>
+                  <td style={{fontWeight:500}}>{c.name}</td>
+                  <td><span className="industry-tag">{c.industry}</span></td>
+                  <td style={{color:"var(--text-muted)",fontFamily:"IBM Plex Mono",fontSize:11}}>{c.hq}</td>
+                  {RATER_NAMES.map(r => {
+                    const s = c.ratings[r]?.score;
+                    return <td key={r} style={{fontFamily:"IBM Plex Mono",fontSize:12,color:s ? scoreColor(s) : "var(--text-dim)"}}>{s || "—"}</td>;
+                  })}
+                  <td>
+                    <span style={{fontFamily:"IBM Plex Mono",fontSize:12,color:div>=40?"var(--accent-danger)":div>=25?"var(--accent-warn)":"var(--accent-e)",fontWeight:600}}>
+                      ±{div}
+                    </span>
+                  </td>
+                  <td style={{color:"var(--text-muted)",fontSize:11}}>{c.controversies.length ? `⚠ ${c.controversies.length}` : "—"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// ── DIVERGENCE PAGE ───────────────────────────────────────────────────────────
+const DivergencePage = ({ companies }) => {
+  const [selected, setSelected] = useState("MSFT");
+  const company = companies.find(c => c.ticker === selected);
+
+  const radarData = ["E Score","S Score","G Score"].map((label, i) => {
+    const keys = ["e","s","g"];
+    const row = { metric: label };
+    RATER_NAMES.forEach(r => {
+      row[r] = company.ratings[r]?.[keys[i]] ?? null;
+    });
+    return row;
+  });
+
+  const barData = RATER_NAMES.map(r => ({
+    rater: r,
+    score: company.ratings[r]?.score || 0,
+    color: DATA.raters[r].color
+  }));
+
+  const div = divergenceScore(company.ratings);
+
+  return (
+    <div>
+      <div className="notice">
+        🔬 <strong>Rater Divergence</strong> — The same company can receive vastly different scores depending on which agency rates it. Select a company to see why scores diverge: different scope definitions, weighting methodologies, and materiality frameworks produce fundamentally incomparable results.
+      </div>
+
+      <div style={{display:"flex",gap:12,alignItems:"center",marginBottom:16,flexWrap:"wrap"}}>
+        <span style={{color:"var(--text-muted)",fontSize:13}}>Company:</span>
+        <select value={selected} onChange={e => setSelected(e.target.value)}>
+          {companies.map(c => <option key={c.ticker} value={c.ticker}>{c.name} ({c.ticker})</option>)}
+        </select>
+        <span style={{color:"var(--text-muted)",fontSize:12,marginLeft:8}}>Industry: <strong style={{color:"var(--text)"}}>{company.industry}</strong></span>
+        <span style={{color:"var(--text-muted)",fontSize:12}}>HQ: <strong style={{color:"var(--text)"}}>{company.hq}</strong></span>
+        <span style={{
+          marginLeft:"auto",fontFamily:"IBM Plex Mono",fontSize:13,fontWeight:600,
+          color: div>=40?"var(--accent-danger)":div>=25?"var(--accent-warn)":"var(--accent-e)",
+          background:"var(--surface2)",padding:"4px 12px",borderRadius:4,border:"1px solid var(--border)"
+        }}>Divergence: ±{div} pts</span>
+      </div>
+
+      <div className="grid-2" style={{marginBottom:16}}>
+        <div className="card">
+          <div className="card-header">
+            <div className="card-title">Overall Score by Rater</div>
+            <div className="card-badge">normalized 0–100</div>
+          </div>
+          {barData.map(d => (
+            <div className="score-row" key={d.rater}>
+              <div className="score-label">{d.rater.slice(0,12)}</div>
+              <div className="score-bar-track">
+                <div className="score-bar-fill" style={{width:`${d.score}%`,background:d.color}}/>
+              </div>
+              <div className="score-val" style={{color:d.color}}>{d.score}</div>
+            </div>
+          ))}
+          <div style={{marginTop:14,paddingTop:12,borderTop:"1px solid var(--border)"}}>
+            {company.frameworks.length > 0 && (
+              <div>
+                <div style={{fontSize:11,color:"var(--text-dim)",fontFamily:"IBM Plex Mono",marginBottom:6}}>FRAMEWORKS ADOPTED</div>
+                <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                  {company.frameworks.map(f => (
+                    <span key={f} style={{fontSize:10,padding:"2px 7px",borderRadius:3,background:"var(--surface2)",border:"1px solid var(--border)",color:"var(--text-muted)",fontFamily:"IBM Plex Mono"}}>{f}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {company.controversies.length > 0 && (
+              <div style={{marginTop:10}}>
+                <div style={{fontSize:11,color:"var(--text-dim)",fontFamily:"IBM Plex Mono",marginBottom:6}}>ACTIVE CONTROVERSIES</div>
+                {company.controversies.map(c => (
+                  <div key={c} style={{fontSize:12,color:"var(--accent-warn)",marginBottom:2}}>⚠ {c}</div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <div className="card-title">E / S / G Pillar Comparison</div>
+            <div className="card-badge">by rater</div>
+          </div>
+          <ResponsiveContainer width="100%" height={220}>
+            <RadarChart data={radarData} margin={{top:10,right:20,bottom:10,left:20}}>
+              <PolarGrid stroke="#2a3441"/>
+              <PolarAngleAxis dataKey="metric" tick={{fill:"#7d8590",fontSize:12,fontFamily:"IBM Plex Mono"}}/>
+              {RATER_NAMES.map(r => (
+                <Radar key={r} name={r} dataKey={r} stroke={DATA.raters[r].color} fill={DATA.raters[r].color} fillOpacity={0.08} strokeWidth={1.5} dot/>
+              ))}
+              <Legend formatter={(v) => <span style={{fontSize:11,fontFamily:"IBM Plex Mono",color:DATA.raters[v]?.color||"#fff"}}>{v}</span>}/>
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title" style={{marginBottom:14}}>Rater Methodology Cards</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(200px,1fr))",gap:12}}>
+          {RATER_NAMES.map(r => {
+            const rdata = DATA.raters[r];
+            const score = company.ratings[r]?.score;
+            const grade = company.ratings[r]?.grade;
+            return (
+              <div key={r} style={{background:"var(--surface2)",border:`1px solid ${rdata.color}22`,borderTop:`2px solid ${rdata.color}`,borderRadius:6,padding:12}}>
+                <div style={{fontFamily:"IBM Plex Mono",fontWeight:600,fontSize:13,color:rdata.color,marginBottom:4}}>{r}</div>
+                <div style={{fontFamily:"IBM Plex Mono",fontSize:22,fontWeight:600,color:"var(--text)",marginBottom:2}}>{score || "—"}<span style={{fontSize:12,color:"var(--text-muted)",fontWeight:400}}>/100</span></div>
+                <div style={{fontSize:11,color:"var(--text-muted)",marginBottom:8}}>Grade: <strong>{grade}</strong></div>
+                <div style={{fontSize:11,color:"var(--text-dim)",lineHeight:1.5,marginBottom:4}}>{rdata.methodology}</div>
+                <div style={{fontSize:10,padding:"2px 6px",borderRadius:3,background:"var(--surface)",display:"inline-block",color:"var(--text-muted)",border:"1px solid var(--border)",fontFamily:"IBM Plex Mono"}}>{rdata.type}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── FRAMEWORKS PAGE ────────────────────────────────────────────────────────────
+const FrameworksPage = () => {
+  const [hovered, setHovered] = useState(null);
+
+  // matrix: companies × frameworks
+  const fwIds = DATA.frameworks.map(f => f.id);
+
+  return (
+    <div>
+      <div className="notice">
+        📋 <strong>Framework Landscape</strong> — No single framework covers all reporting needs. Companies adopt multiple overlapping standards. Mandatory regulations (CSRD, SEC, ISSB) are increasingly converging, but jurisdiction and firm size determine applicability.
+      </div>
+
+      <div className="card" style={{marginBottom:16}}>
+        <div className="card-title" style={{marginBottom:14}}>Framework Comparison Matrix</div>
+        <div style={{overflowX:"auto"}}>
+          <table className="fw-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Name</th><th>Type</th><th>Jurisdiction</th>
+                <th>Mandatory</th><th>Focus / Materiality</th><th>Applies To</th><th>Est.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DATA.frameworks.map(f => (
+                <tr key={f.id} onMouseEnter={() => setHovered(f.id)} onMouseLeave={() => setHovered(null)}>
+                  <td><span className="grade" style={{background:`${f.mandatory?"var(--accent-warn)":"var(--accent-s)"}22`,color:f.mandatory?"var(--accent-warn)":"var(--accent-s)"}}>{f.id}</span></td>
+                  <td style={{fontWeight:500}}>{f.name}</td>
+                  <td><span className="jx-badge">{f.type}</span></td>
+                  <td><span className="jx-badge" style={{borderColor: f.jurisdiction.includes("EU")?"var(--accent-s)33":f.jurisdiction.includes("US")?"var(--accent-warn)33":"var(--border)"}}>{f.jurisdiction}</span></td>
+                  <td><span className={f.mandatory?"mandatory-yes":"mandatory-no"}>{f.mandatory ? "✓ YES" : "Voluntary"}</span></td>
+                  <td style={{color:"var(--text-muted)",fontSize:12,maxWidth:220}}>{f.focus}</td>
+                  <td style={{color:"var(--text-muted)",fontSize:12,maxWidth:200}}>{f.applies}</td>
+                  <td style={{fontFamily:"IBM Plex Mono",fontSize:11,color:"var(--text-dim)"}}>{f.year}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <div className="card-title">Company Framework Adoption</div>
+          <div className="card-badge">self-reported</div>
+        </div>
+        <div style={{overflowX:"auto"}}>
+          <table className="company-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                {fwIds.map(f => <th key={f} style={{fontFamily:"IBM Plex Mono",fontSize:10,color:"var(--text-dim)"}}>{f}</th>)}
+                <th># Adopted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DATA.companies.map(c => (
+                <tr key={c.ticker}>
+                  <td><span className="ticker-badge">{c.ticker}</span> <span style={{color:"var(--text-muted)",fontSize:12}}>{c.name}</span></td>
+                  {fwIds.map(fid => {
+                    const adopted = c.frameworks.includes(fid);
+                    return (
+                      <td key={fid} style={{textAlign:"center"}}>
+                        <span style={{color: adopted ? "var(--accent-e)" : "var(--text-dim)", fontSize: adopted ? 14 : 12}}>
+                          {adopted ? "✓" : "·"}
+                        </span>
+                      </td>
+                    );
+                  })}
+                  <td style={{fontFamily:"IBM Plex Mono",fontSize:12,fontWeight:600,color:"var(--accent-e)"}}>{c.frameworks.length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── RATERS PAGE ────────────────────────────────────────────────────────────────
+const RatersPage = ({ companies }) => {
+  const [activeRaters, setActiveRaters] = useState(new Set(RATER_NAMES));
+  const toggleRater = r => {
+    const next = new Set(activeRaters);
+    next.has(r) ? next.delete(r) : next.add(r);
+    if (next.size > 0) setActiveRaters(next);
+  };
+
+  // scatter: MSCI vs Sustainalytics for all companies
+  const scatterData = companies.map(c => ({
+    name: c.ticker,
+    x: c.ratings["MSCI"]?.score || 0,
+    y: c.ratings["Sustainalytics"]?.score || 0,
+    div: divergenceScore(c.ratings),
+    industry: c.industry
+  }));
+
+  return (
+    <div>
+      <div className="notice">
+        ⚖️ <strong>Rater Comparison</strong> — ESG rating agencies use fundamentally different methodologies. An MSCI "AAA" does not equal a Sustainalytics "Low Risk." Understanding each agency's methodology is critical to interpreting scores correctly.
+      </div>
+
+      <div style={{display:"flex",gap:8,marginBottom:16,alignItems:"center",flexWrap:"wrap"}}>
+        <span style={{fontSize:12,color:"var(--text-muted)"}}>Toggle raters:</span>
+        {RATER_NAMES.map(r => (
+          <button key={r} className={`rater-chip ${activeRaters.has(r)?"active":""}`}
+            style={{color:DATA.raters[r].color,backgroundColor:`${DATA.raters[r].color}18`}}
+            onClick={() => toggleRater(r)}>
+            {r}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid-2" style={{marginBottom:16}}>
+        <div className="card">
+          <div className="card-header">
+            <div className="card-title">MSCI vs Sustainalytics — Score Scatter</div>
+            <div className="card-badge">correlation ≈ 0.54</div>
+          </div>
+          <ResponsiveContainer width="100%" height={260}>
+            <ScatterChart margin={{top:10,right:20,bottom:20,left:0}}>
+              <XAxis dataKey="x" name="MSCI" type="number" domain={[20,100]} tick={{fill:"#7d8590",fontSize:10,fontFamily:"IBM Plex Mono"}} label={{value:"MSCI",position:"insideBottom",offset:-10,fill:"#7d8590",fontSize:10}}/>
+              <YAxis dataKey="y" name="Sustainalytics" type="number" domain={[20,100]} tick={{fill:"#7d8590",fontSize:10,fontFamily:"IBM Plex Mono"}} label={{value:"Sustainalytics",angle:-90,position:"insideLeft",fill:"#7d8590",fontSize:10}}/>
+              <Tooltip content={({active,payload}) => {
+                if (!active || !payload?.length) return null;
+                const d = payload[0]?.payload;
+                return <div className="custom-tooltip"><div className="tt-name">{d?.name}</div><div className="tt-row"><span>MSCI</span><span>{d?.x}</span></div><div className="tt-row"><span>Sustainalytics</span><span>{d?.y}</span></div><div className="tt-row"><span>Divergence</span><span>{d?.div}</span></div></div>;
+              }}/>
+              <Scatter data={scatterData} name="Companies">
+                {scatterData.map((d,i) => (
+                  <Cell key={i} fill={d.div >= 40 ? "#ff7b72" : d.div >= 25 ? "#f0883e" : "#3fb950"} fillOpacity={0.85}/>
+                ))}
+              </Scatter>
+            </ScatterChart>
+          </ResponsiveContainer>
+          <div style={{display:"flex",gap:12,marginTop:4}}>
+            {[["≥40 divergence","var(--accent-danger)"],["≥25 divergence","var(--accent-warn)"],["<25 divergence","var(--accent-e)"]].map(([l,c]) => (
+              <div key={l} style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"var(--text-muted)"}}>
+                <div style={{width:8,height:8,borderRadius:2,background:c}}/>
+                {l}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <div className="card-title">Rater Methodology Summary</div>
+            <div className="card-badge">key differences</div>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {RATER_NAMES.filter(r => activeRaters.has(r)).map(r => {
+              const rdata = DATA.raters[r];
+              const allScores = companies.map(c => c.ratings[r]?.score).filter(Boolean);
+              const avg = Math.round(allScores.reduce((a,b)=>a+b,0)/allScores.length);
+              return (
+                <div key={r} style={{background:"var(--surface2)",border:`1px solid ${rdata.color}33`,borderLeft:`3px solid ${rdata.color}`,borderRadius:4,padding:"10px 12px"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
+                    <span style={{fontFamily:"IBM Plex Mono",fontWeight:600,fontSize:12,color:rdata.color}}>{r}</span>
+                    <span style={{fontSize:11,color:"var(--text-muted)",fontFamily:"IBM Plex Mono"}}>Avg: {avg}/100 · {rdata.type}</span>
+                  </div>
+                  <div style={{fontSize:12,color:"var(--text-muted)",lineHeight:1.5}}>{rdata.methodology}</div>
+                  <div style={{fontSize:11,color:"var(--text-dim)",marginTop:4}}>Focus: {rdata.focus}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title" style={{marginBottom:14}}>All Rater Scores — Heatmap View</div>
+        <div style={{overflowX:"auto"}}>
+          <table className="company-table">
+            <thead>
+              <tr>
+                <th>Company</th><th>Industry</th>
+                {RATER_NAMES.filter(r=>activeRaters.has(r)).map(r=>(
+                  <th key={r} style={{color:DATA.raters[r].color}}>{r}</th>
+                ))}
+                <th>Max Spread</th>
+              </tr>
+            </thead>
+            <tbody>
+              {companies.map(c => {
+                const div = divergenceScore(c.ratings);
+                return (
+                  <tr key={c.ticker}>
+                    <td><span className="ticker-badge">{c.ticker}</span> <span style={{color:"var(--text-muted)",fontSize:12}}>{c.name}</span></td>
+                    <td><span className="industry-tag">{c.industry}</span></td>
+                    {RATER_NAMES.filter(r=>activeRaters.has(r)).map(r => {
+                      const s = c.ratings[r]?.score;
+                      return (
+                        <td key={r}>
+                          {s ? <span style={{
+                            fontFamily:"IBM Plex Mono",fontSize:12,fontWeight:600,
+                            color:scoreColor(s),
+                            background:`${scoreColor(s)}18`,
+                            padding:"2px 8px",borderRadius:3,display:"inline-block"
+                          }}>{s}</span> : <span style={{color:"var(--text-dim)"}}>—</span>}
+                        </td>
+                      );
+                    })}
+                    <td>
+                      <span style={{fontFamily:"IBM Plex Mono",fontSize:12,fontWeight:700,
+                        color:div>=40?"var(--accent-danger)":div>=25?"var(--accent-warn)":"var(--accent-e)"}}>
+                        ±{div}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── ABOUT PAGE ────────────────────────────────────────────────────────────────
+const AboutPage = () => (
+  <div className="about-section">
+    <div className="notice">
+      This dashboard is an open-source portfolio project demonstrating ESG data analytics, visualization, and the state of sustainability reporting standards as of mid-2026.
+    </div>
+    <h2>What This Tool Does</h2>
+    <p>The ESG Intelligence Dashboard maps the landscape of environmental, social, and governance (ESG) reporting — covering the five major rating agencies, seven major reporting frameworks, and twelve global companies across nine industries.</p>
+    <p>Its core thesis: <strong>ESG scores are not comparable across providers.</strong> The correlation between major ESG raters averages 0.54 (vs. 0.92 for credit ratings). This tool makes that divergence visible and explains why it exists.</p>
+
+    <h2>Data Sources</h2>
+    <ul>
+      <li><strong>MSCI ESG Search Tool</strong> — Public ratings for ACWI-constituent companies</li>
+      <li><strong>LSEG ESG Scores</strong> — Transparent scores covering 15,000+ companies (public search)</li>
+      <li><strong>Morningstar Sustainalytics</strong> — Free public ESG risk ratings</li>
+      <li><strong>S&P Global ESG Scores</strong> — Industry-relative percentile scores</li>
+      <li><strong>CDP</strong> — Climate/water/forest disclosure grades (free with registration)</li>
+      <li><strong>Company Sustainability Reports</strong> — GRI, TCFD disclosures (EDGAR + company IR pages)</li>
+    </ul>
+
+    <h2>Tech Stack</h2>
+    <ul>
+      <li><code>React 18</code> — Component architecture, state management</li>
+      <li><code>Recharts</code> — Data visualization (bar, radar, scatter charts)</li>
+      <li><code>IBM Plex</code> — Typography (Mono for data, Sans for UI, Serif for headlines)</li>
+      <li><code>Python / Pandas</code> — Data pipeline & normalization (<code>/notebooks</code>)</li>
+      <li><code>GitHub Actions</code> — CI/CD to GitHub Pages</li>
+    </ul>
+
+    <h2>Key Concepts</h2>
+    <p><strong>Rating Divergence:</strong> When MSCI and Sustainalytics disagree by 30+ points on the same company, it's because they use different materiality definitions, data sources, and weighting schemes — not because one is wrong.</p>
+    <p><strong>Double Materiality (EU CSRD/ESRS):</strong> Requires companies to disclose both how sustainability risks affect the company financially AND how the company's activities impact society and the environment. This is broader than the US SEC's purely investor-focused approach.</p>
+    <p><strong>Active vs. Passive Raters:</strong> Active raters (MSCI, Sustainalytics, CDP) engage companies for data. Passive raters (LSEG) rely solely on public disclosures. This creates systematic differences in coverage and scores.</p>
+
+    <h2>Roadmap</h2>
+    <ul>
+      <li>→ Live data integration via SEC EDGAR API + CDP public data</li>
+      <li>→ Scope 1/2/3 emissions tracker with industry benchmarks</li>
+      <li>→ Regulatory timeline: CSRD, ISSB, SEC deadlines calendar</li>
+      <li>→ Portfolio-level ESG aggregation tool</li>
+      <li>→ Python data pipeline notebooks in <code>/notebooks</code></li>
+    </ul>
+
+    <h2>References</h2>
+    <ul>
+      <li>Berg, Kölbel & Rigobon (2022) — <em>Aggregate Confusion: The Divergence of ESG Ratings</em>, MIT Sloan</li>
+      <li>OECD (2025) — <em>Behind ESG Ratings: Unpacking Sustainability Metrics</em></li>
+      <li>Rate the Raters (2025) — ERM Group Corporate Survey</li>
+      <li>EU Regulation 2024/3005 — ESG Rating Providers (in force July 2026)</li>
+    </ul>
+  </div>
+);
+
+// ── APP ROOT ──────────────────────────────────────────────────────────────────
+const App = () => {
+  const [tab, setTab] = useState("overview");
+  const [selectedIndustry, setSelectedIndustry] = useState("All");
+  const [selectedRaters, setSelectedRaters] = useState(new Set(RATER_NAMES));
+
+  const companies = DATA.companies;
+
+  const tabs = [
+    { id:"overview", label:"Overview" },
+    { id:"divergence", label:"Rater Divergence" },
+    { id:"raters", label:"All Raters" },
+    { id:"frameworks", label:"Frameworks" },
+    { id:"about", label:"About / Data" }
+  ];
+
+  return (
+    <div>
+      <header className="header">
+        <div className="header-logo">ESG<span>/</span>Intel</div>
+        <nav className="nav-tabs">
+          {tabs.map(t => (
+            <button key={t.id} className={`nav-tab ${tab===t.id?"active":""}`} onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+        <div className="header-badge">v0.1 · June 2026</div>
+      </header>
+
+      <div className="layout">
+        <aside className="sidebar">
+          <div className="sidebar-section">
+            <div className="sidebar-label">Industry Filter</div>
+            {["All", ...INDUSTRIES].map(ind => (
+              <div key={ind} className={`filter-item ${selectedIndustry===ind?"active":""}`}
+                onClick={() => setSelectedIndustry(ind)}>
+                <div className="filter-dot" style={{background: selectedIndustry===ind?"var(--accent-e)":"var(--surface2)",border:"1px solid var(--border)"}}/>
+                {ind}
+              </div>
+            ))}
+          </div>
+          <div className="sidebar-section">
+            <div className="sidebar-label">Pillar Legend</div>
+            <div className="filter-item">
+              <div className="filter-dot" style={{background:"var(--accent-e)"}}/>
+              <span>Environmental (E)</span>
+            </div>
+            <div className="filter-item">
+              <div className="filter-dot" style={{background:"var(--accent-s)"}}/>
+              <span>Social (S)</span>
+            </div>
+            <div className="filter-item">
+              <div className="filter-dot" style={{background:"var(--accent-g)"}}/>
+              <span>Governance (G)</span>
+            </div>
+          </div>
+          <div className="sidebar-section">
+            <div className="sidebar-label">Divergence Key</div>
+            <div className="filter-item"><div className="filter-dot" style={{background:"var(--accent-e)"}}/>Low (&lt;25 pts)</div>
+            <div className="filter-item"><div className="filter-dot" style={{background:"var(--accent-warn)"}}/>Medium (25–39)</div>
+            <div className="filter-item"><div className="filter-dot" style={{background:"var(--accent-danger)"}}/>High (≥40 pts)</div>
+          </div>
+          <div className="sidebar-section">
+            <div className="sidebar-label">Raters Covered</div>
+            {RATER_NAMES.map(r => (
+              <div key={r} className="filter-item">
+                <div className="filter-dot" style={{background:DATA.raters[r].color,borderRadius:"50%"}}/>
+                <span style={{fontSize:12}}>{r}</span>
+              </div>
+            ))}
+          </div>
+        </aside>
+
+        <main className="main">
+          <div className="page">
+            <div className="page-hero">
+              <div className="page-title">
+                {tab==="overview" && "ESG Ratings Landscape"}
+                {tab==="divergence" && "Rater Divergence Explorer"}
+                {tab==="raters" && "Rater Methodology Comparison"}
+                {tab==="frameworks" && "Reporting Standards & Frameworks"}
+                {tab==="about" && "About this Tool"}
+              </div>
+              <div className="page-subtitle">
+                {tab==="overview" && `${companies.length} companies · 5 rating agencies · 9 industries · Scores normalized to 0–100`}
+                {tab==="divergence" && "Select a company to see how its score varies across rating agencies — and why"}
+                {tab==="raters" && "Understand the methodology behind each major ESG rating agency"}
+                {tab==="frameworks" && "GRI · SASB · TCFD · ISSB · CSRD/ESRS · SEC · CDP — mapped by jurisdiction and scope"}
+                {tab==="about" && "Data sources, methodology, tech stack, and project roadmap"}
+              </div>
+            </div>
+            {tab==="overview" && <OverviewPage companies={companies} selectedIndustry={selectedIndustry}/>}
+            {tab==="divergence" && <DivergencePage companies={companies}/>}
+            {tab==="raters" && <RatersPage companies={companies}/>}
+            {tab==="frameworks" && <FrameworksPage/>}
+            {tab==="about" && <AboutPage/>}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

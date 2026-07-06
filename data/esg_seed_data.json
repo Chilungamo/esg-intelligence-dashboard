@@ -1,0 +1,393 @@
+{
+  "metadata": {
+    "last_updated": "2026-06-01",
+    "sources": ["MSCI Public ESG Search", "LSEG ESG Scores", "Sustainalytics Public Ratings", "S&P Global ESG", "CDP Public Data"],
+    "note": "Scores normalized to 0–100 scale for comparability. Original scales vary by provider."
+  },
+  "raters": {
+    "MSCI": {
+      "scale": "AAA–CCC (converted to 0–100)",
+      "methodology": "Industry-adjusted, exposure vs. management scoring",
+      "data_sources": "Public filings + proprietary engagement",
+      "type": "active",
+      "focus": "Financially material ESG risks"
+    },
+    "Sustainalytics": {
+      "scale": "0–100 risk score (lower = better, inverted here)",
+      "methodology": "Absolute risk, unmanaged risk quantification",
+      "data_sources": "Public data + company engagement",
+      "type": "active",
+      "focus": "ESG risk exposure"
+    },
+    "LSEG": {
+      "scale": "0–100 (A+ to D)",
+      "methodology": "Disclosure + performance weighted equally",
+      "data_sources": "Public sources only",
+      "type": "passive",
+      "focus": "Transparency & performance"
+    },
+    "S&P Global": {
+      "scale": "0–100 percentile vs industry peers",
+      "methodology": "CSA questionnaire + public data",
+      "data_sources": "Company questionnaire + verification",
+      "type": "active",
+      "focus": "Industry-relative performance"
+    },
+    "CDP": {
+      "scale": "A–D- (converted to 0–100)",
+      "methodology": "Disclosure quality + action quality",
+      "data_sources": "Annual corporate questionnaire",
+      "type": "active",
+      "focus": "Climate, water, forests disclosure"
+    }
+  },
+  "frameworks": [
+    {
+      "id": "GRI",
+      "name": "Global Reporting Initiative",
+      "type": "Reporting Standard",
+      "jurisdiction": "Global",
+      "focus": ["Environmental", "Social", "Governance"],
+      "mandatory": false,
+      "applies_to": "All organizations",
+      "disclosure_type": "Impact-based (stakeholder focus)",
+      "url": "https://www.globalreporting.org"
+    },
+    {
+      "id": "SASB",
+      "name": "Sustainability Accounting Standards Board",
+      "type": "Reporting Standard",
+      "jurisdiction": "US / Global",
+      "focus": ["Industry-specific materiality"],
+      "mandatory": false,
+      "applies_to": "77 industry-specific standards",
+      "disclosure_type": "Financially material (investor focus)",
+      "url": "https://sasb.org"
+    },
+    {
+      "id": "TCFD",
+      "name": "Task Force on Climate-related Financial Disclosures",
+      "type": "Reporting Framework",
+      "jurisdiction": "Global",
+      "focus": ["Climate risk", "Scenario analysis"],
+      "mandatory": false,
+      "applies_to": "Financial institutions + large corporates",
+      "disclosure_type": "Forward-looking risk/opportunity",
+      "url": "https://www.fsb-tcfd.org"
+    },
+    {
+      "id": "ISSB",
+      "name": "IFRS Sustainability Disclosure Standards",
+      "type": "Reporting Standard",
+      "jurisdiction": "Global (IFRS jurisdictions)",
+      "focus": ["Climate (S2)", "General sustainability (S1)"],
+      "mandatory": true,
+      "applies_to": "Listed companies in adopting jurisdictions",
+      "disclosure_type": "Investor-focused, financially material",
+      "url": "https://www.ifrs.org/groups/international-sustainability-standards-board/"
+    },
+    {
+      "id": "CSRD",
+      "name": "Corporate Sustainability Reporting Directive",
+      "type": "Regulation",
+      "jurisdiction": "European Union",
+      "focus": ["ESRS — double materiality"],
+      "mandatory": true,
+      "applies_to": "EU companies >1,000 employees & €450M turnover",
+      "disclosure_type": "Double materiality (impact + financial)",
+      "url": "https://finance.ec.europa.eu/capital-markets-union-and-financial-markets/company-reporting-and-auditing/company-reporting/corporate-sustainability-reporting_en"
+    },
+    {
+      "id": "SEC",
+      "name": "SEC Climate Disclosure Rule",
+      "type": "Regulation",
+      "jurisdiction": "United States",
+      "focus": ["Scope 1 & 2 GHG", "Climate risk"],
+      "mandatory": true,
+      "applies_to": "US-listed public companies",
+      "disclosure_type": "Financially material climate risk",
+      "url": "https://www.sec.gov/climate"
+    },
+    {
+      "id": "CDP",
+      "name": "Carbon Disclosure Project",
+      "type": "Disclosure Platform",
+      "jurisdiction": "Global",
+      "focus": ["Climate", "Water", "Forests"],
+      "mandatory": false,
+      "applies_to": "Voluntary (investor/customer requested)",
+      "disclosure_type": "Environmental performance & targets",
+      "url": "https://www.cdp.net"
+    }
+  ],
+  "industries": [
+    "Energy", "Financials", "Technology", "Healthcare",
+    "Consumer Discretionary", "Industrials", "Materials", "Utilities", "Real Estate"
+  ],
+  "companies": [
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "industry": "Technology",
+      "hq": "US",
+      "multinational": true,
+      "market_cap_b": 3100,
+      "employees": 220000,
+      "frameworks_adopted": ["GRI", "SASB", "TCFD", "CDP", "ISSB"],
+      "ratings": {
+        "MSCI": { "score": 88, "grade": "AAA", "e": 85, "s": 90, "g": 89 },
+        "Sustainalytics": { "score": 72, "grade": "Low Risk", "e": 68, "s": 78, "g": 70 },
+        "LSEG": { "score": 91, "grade": "A+", "e": 93, "s": 88, "g": 92 },
+        "S&P Global": { "score": 78, "grade": "78/100", "e": 82, "s": 75, "g": 77 },
+        "CDP": { "score": 90, "grade": "A", "e": 90, "s": null, "g": null }
+      },
+      "scope1_mt": 120000,
+      "scope2_mt": 3400000,
+      "net_zero_target": 2030,
+      "carbon_neutral_claim": true,
+      "controversies": []
+    },
+    {
+      "ticker": "XOM",
+      "name": "ExxonMobil",
+      "industry": "Energy",
+      "hq": "US",
+      "multinational": true,
+      "market_cap_b": 470,
+      "employees": 62000,
+      "frameworks_adopted": ["TCFD", "SASB", "SEC"],
+      "ratings": {
+        "MSCI": { "score": 38, "grade": "BB", "e": 22, "s": 52, "g": 40 },
+        "Sustainalytics": { "score": 32, "grade": "High Risk", "e": 20, "s": 45, "g": 31 },
+        "LSEG": { "score": 44, "grade": "C+", "e": 38, "s": 50, "g": 44 },
+        "S&P Global": { "score": 41, "grade": "41/100", "e": 35, "s": 48, "g": 40 },
+        "CDP": { "score": 42, "grade": "C", "e": 42, "s": null, "g": null }
+      },
+      "scope1_mt": 54000000,
+      "scope2_mt": 8200000,
+      "net_zero_target": 2050,
+      "carbon_neutral_claim": false,
+      "controversies": ["Climate lobbying", "Scope 3 targets absent"]
+    },
+    {
+      "ticker": "JPM",
+      "name": "JPMorgan Chase",
+      "industry": "Financials",
+      "hq": "US",
+      "multinational": true,
+      "market_cap_b": 660,
+      "employees": 309000,
+      "frameworks_adopted": ["GRI", "TCFD", "SASB", "CDP", "ISSB"],
+      "ratings": {
+        "MSCI": { "score": 62, "grade": "A", "e": 58, "s": 65, "g": 63 },
+        "Sustainalytics": { "score": 55, "grade": "Medium Risk", "e": 48, "s": 60, "g": 57 },
+        "LSEG": { "score": 70, "grade": "B+", "e": 66, "s": 72, "g": 72 },
+        "S&P Global": { "score": 63, "grade": "63/100", "e": 60, "s": 65, "g": 64 },
+        "CDP": { "score": 68, "grade": "B", "e": 68, "s": null, "g": null }
+      },
+      "scope1_mt": 180000,
+      "scope2_mt": 740000,
+      "net_zero_target": 2050,
+      "carbon_neutral_claim": false,
+      "controversies": ["Fossil fuel financing", "Amazon deforestation financing"]
+    },
+    {
+      "ticker": "NOVO-B",
+      "name": "Novo Nordisk",
+      "industry": "Healthcare",
+      "hq": "Denmark",
+      "multinational": true,
+      "market_cap_b": 520,
+      "employees": 64000,
+      "frameworks_adopted": ["GRI", "TCFD", "CDP", "CSRD", "ISSB"],
+      "ratings": {
+        "MSCI": { "score": 82, "grade": "AA", "e": 84, "s": 79, "g": 83 },
+        "Sustainalytics": { "score": 78, "grade": "Low Risk", "e": 80, "s": 75, "g": 79 },
+        "LSEG": { "score": 87, "grade": "A", "e": 88, "s": 85, "g": 88 },
+        "S&P Global": { "score": 74, "grade": "74/100", "e": 78, "s": 72, "g": 72 },
+        "CDP": { "score": 85, "grade": "A-", "e": 85, "s": null, "g": null }
+      },
+      "scope1_mt": 95000,
+      "scope2_mt": 260000,
+      "net_zero_target": 2045,
+      "carbon_neutral_claim": true,
+      "controversies": []
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "industry": "Consumer Discretionary",
+      "hq": "US",
+      "multinational": true,
+      "market_cap_b": 2100,
+      "employees": 1540000,
+      "frameworks_adopted": ["TCFD", "CDP", "SASB"],
+      "ratings": {
+        "MSCI": { "score": 50, "grade": "BBB", "e": 48, "s": 44, "g": 58 },
+        "Sustainalytics": { "score": 44, "grade": "Medium Risk", "e": 50, "s": 38, "g": 44 },
+        "LSEG": { "score": 55, "grade": "B", "e": 60, "s": 50, "g": 55 },
+        "S&P Global": { "score": 48, "grade": "48/100", "e": 52, "s": 42, "g": 50 },
+        "CDP": { "score": 55, "grade": "B-", "e": 55, "s": null, "g": null }
+      },
+      "scope1_mt": 800000,
+      "scope2_mt": 4200000,
+      "net_zero_target": 2040,
+      "carbon_neutral_claim": false,
+      "controversies": ["Worker safety", "Anti-union activity", "Scope 3 data gaps"]
+    },
+    {
+      "ticker": "NEE",
+      "name": "NextEra Energy",
+      "industry": "Utilities",
+      "hq": "US",
+      "multinational": false,
+      "market_cap_b": 160,
+      "employees": 16000,
+      "frameworks_adopted": ["GRI", "TCFD", "SASB", "CDP", "SEC"],
+      "ratings": {
+        "MSCI": { "score": 79, "grade": "AA", "e": 88, "s": 70, "g": 79 },
+        "Sustainalytics": { "score": 74, "grade": "Low Risk", "e": 82, "s": 68, "g": 72 },
+        "LSEG": { "score": 82, "grade": "A", "e": 90, "s": 74, "g": 82 },
+        "S&P Global": { "score": 70, "grade": "70/100", "e": 80, "s": 62, "g": 68 },
+        "CDP": { "score": 80, "grade": "A-", "e": 80, "s": null, "g": null }
+      },
+      "scope1_mt": 16000000,
+      "scope2_mt": 220000,
+      "net_zero_target": 2045,
+      "carbon_neutral_claim": false,
+      "controversies": []
+    },
+    {
+      "ticker": "BHP",
+      "name": "BHP Group",
+      "industry": "Materials",
+      "hq": "Australia",
+      "multinational": true,
+      "market_cap_b": 190,
+      "employees": 80000,
+      "frameworks_adopted": ["GRI", "TCFD", "CDP", "ISSB"],
+      "ratings": {
+        "MSCI": { "score": 55, "grade": "BBB", "e": 45, "s": 58, "g": 62 },
+        "Sustainalytics": { "score": 40, "grade": "High Risk", "e": 32, "s": 48, "g": 40 },
+        "LSEG": { "score": 62, "grade": "B+", "e": 56, "s": 64, "g": 66 },
+        "S&P Global": { "score": 58, "grade": "58/100", "e": 52, "s": 62, "g": 60 },
+        "CDP": { "score": 60, "grade": "B", "e": 60, "s": null, "g": null }
+      },
+      "scope1_mt": 9600000,
+      "scope2_mt": 5400000,
+      "net_zero_target": 2050,
+      "carbon_neutral_claim": false,
+      "controversies": ["Tailings dam safety", "Indigenous rights"]
+    },
+    {
+      "ticker": "UNH",
+      "name": "UnitedHealth Group",
+      "industry": "Healthcare",
+      "hq": "US",
+      "multinational": false,
+      "market_cap_b": 440,
+      "employees": 440000,
+      "frameworks_adopted": ["GRI", "SASB", "TCFD"],
+      "ratings": {
+        "MSCI": { "score": 60, "grade": "A", "e": 55, "s": 62, "g": 63 },
+        "Sustainalytics": { "score": 52, "grade": "Medium Risk", "e": 48, "s": 55, "g": 53 },
+        "LSEG": { "score": 65, "grade": "B+", "e": 60, "s": 68, "g": 67 },
+        "S&P Global": { "score": 55, "grade": "55/100", "e": 50, "s": 58, "g": 57 },
+        "CDP": { "score": 50, "grade": "C", "e": 50, "s": null, "g": null }
+      },
+      "scope1_mt": 320000,
+      "scope2_mt": 880000,
+      "net_zero_target": 2035,
+      "carbon_neutral_claim": false,
+      "controversies": ["Data privacy", "Coverage denial rates"]
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "industry": "Consumer Discretionary",
+      "hq": "US",
+      "multinational": true,
+      "market_cap_b": 980,
+      "employees": 127000,
+      "frameworks_adopted": ["TCFD", "SEC"],
+      "ratings": {
+        "MSCI": { "score": 46, "grade": "BBB", "e": 72, "s": 28, "g": 38 },
+        "Sustainalytics": { "score": 42, "grade": "Medium Risk", "e": 65, "s": 30, "g": 31 },
+        "LSEG": { "score": 38, "grade": "C+", "e": 55, "s": 30, "g": 29 },
+        "S&P Global": { "score": 36, "grade": "36/100", "e": 58, "s": 28, "g": 22 },
+        "CDP": { "score": 45, "grade": "C", "e": 45, "s": null, "g": null }
+      },
+      "scope1_mt": 2200000,
+      "scope2_mt": 1100000,
+      "net_zero_target": null,
+      "carbon_neutral_claim": false,
+      "controversies": ["Governance concentration", "Labor relations", "Board independence"]
+    },
+    {
+      "ticker": "SHEL",
+      "name": "Shell",
+      "industry": "Energy",
+      "hq": "UK/Netherlands",
+      "multinational": true,
+      "market_cap_b": 220,
+      "employees": 103000,
+      "frameworks_adopted": ["GRI", "TCFD", "CDP", "ISSB", "CSRD"],
+      "ratings": {
+        "MSCI": { "score": 52, "grade": "BBB", "e": 40, "s": 58, "g": 58 },
+        "Sustainalytics": { "score": 38, "grade": "High Risk", "e": 28, "s": 48, "g": 38 },
+        "LSEG": { "score": 60, "grade": "B+", "e": 52, "s": 64, "g": 64 },
+        "S&P Global": { "score": 55, "grade": "55/100", "e": 48, "s": 60, "g": 57 },
+        "CDP": { "score": 62, "grade": "B", "e": 62, "s": null, "g": null }
+      },
+      "scope1_mt": 68000000,
+      "scope2_mt": 3100000,
+      "net_zero_target": 2050,
+      "carbon_neutral_claim": false,
+      "controversies": ["Net zero target credibility", "Scope 3 intensity vs absolute targets"]
+    },
+    {
+      "ticker": "PG",
+      "name": "Procter & Gamble",
+      "industry": "Consumer Discretionary",
+      "hq": "US",
+      "multinational": true,
+      "market_cap_b": 380,
+      "employees": 107000,
+      "frameworks_adopted": ["GRI", "SASB", "TCFD", "CDP"],
+      "ratings": {
+        "MSCI": { "score": 68, "grade": "A", "e": 65, "s": 70, "g": 69 },
+        "Sustainalytics": { "score": 63, "grade": "Low Risk", "e": 60, "s": 66, "g": 63 },
+        "LSEG": { "score": 74, "grade": "A-", "e": 72, "s": 76, "g": 74 },
+        "S&P Global": { "score": 66, "grade": "66/100", "e": 64, "s": 68, "g": 66 },
+        "CDP": { "score": 70, "grade": "B+", "e": 70, "s": null, "g": null }
+      },
+      "scope1_mt": 1800000,
+      "scope2_mt": 2600000,
+      "net_zero_target": 2040,
+      "carbon_neutral_claim": false,
+      "controversies": ["Palm oil sourcing", "Plastic packaging"]
+    },
+    {
+      "ticker": "CAT",
+      "name": "Caterpillar",
+      "industry": "Industrials",
+      "hq": "US",
+      "multinational": true,
+      "market_cap_b": 180,
+      "employees": 113000,
+      "frameworks_adopted": ["GRI", "SASB", "TCFD"],
+      "ratings": {
+        "MSCI": { "score": 58, "grade": "BBB", "e": 50, "s": 60, "g": 64 },
+        "Sustainalytics": { "score": 50, "grade": "Medium Risk", "e": 44, "s": 55, "g": 51 },
+        "LSEG": { "score": 64, "grade": "B+", "e": 58, "s": 66, "g": 68 },
+        "S&P Global": { "score": 57, "grade": "57/100", "e": 52, "s": 60, "g": 59 },
+        "CDP": { "score": 55, "grade": "B-", "e": 55, "s": null, "g": null }
+      },
+      "scope1_mt": 3200000,
+      "scope2_mt": 920000,
+      "net_zero_target": 2050,
+      "carbon_neutral_claim": false,
+      "controversies": []
+    }
+  ]
+}
